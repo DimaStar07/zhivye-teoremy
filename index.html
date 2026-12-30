@@ -1,70 +1,68 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Живые теоремы</title><style>*{box-sizing:border-box}
-:root{--bg:#0a0e1a;--ink:#e2e8f0;--muted:#94a3b8;--acc:#3b82f6;--vio:#8b5cf6;--line:#232d45;--card:#141b2d;--soft:#1b2438}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,rgba(139,92,246,.13),transparent 60%),radial-gradient(900px 450px at 5% -10%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--ink)}
-header{padding:30px 20px 16px;border-bottom:1px solid var(--line)}
-h1{margin:0 0 6px;font-size:clamp(24px,3.4vw,34px);background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:14px}
-main{max-width:1050px;margin:0 auto;padding:20px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;transition:all .2s}
-button:hover{border-color:var(--acc);color:#93c5fd;transform:translateY(-2px)}
-button.on{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 6px 18px -8px rgba(59,130,246,.7)}
-canvas{max-width:100%;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px -16px rgba(0,0,0,.7)}
-select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
-@media(max-width:760px){.wrap{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 12px 32px -18px rgba(0,0,0,.7);transition:transform .2s}
-.panel:hover{transform:translateY(-2px)}
-.stat{font-size:15px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
-.stat b{color:#60a5fa}
-h3#ttl{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.slider{margin:12px 0}.slider input{width:100%}
-</style></head><body><header><h1>Живые теоремы</h1><div class="sub">Точка двигается — теорема остаётся верной. Числа считаются из координат.</div></header>
-<main><div class="tabs" id="tabs"></div><div class="wrap"><div class="panel"><canvas id="cv" width="560" height="440"></canvas><div id="sliders" class="slider"></div></div><div class="panel"><h3 id="ttl" style="margin:0 0 8px"></h3><div id="txt"></div><div class="stat" id="stat"></div></div></div></main>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Живые теоремы</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:940px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+.n{font-size:13px;color:#5b6b73}
+.q{font-size:15px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input{font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;background:#fff}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+.score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}
+.bar{height:8px;background:#E4E0D6;border-radius:4px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#2E7D5B;width:0%;transition:width .3s}</style></head>
+<body><header><h1>Живые теоремы</h1><div class="sub">Пифагор, Фалес, синусов и косинусов — с доказательствами и 18 задач.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
 <script>
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=560,H=440;
-function clear(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);}
-function dot(x,y,c){ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=c||'#B8471C';ctx.fill();}
-function line(x1,y1,x2,y2,c,w){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c||'#17262D';ctx.lineWidth=w||2;ctx.stroke();}
-function label(t,x,y,c){ctx.fillStyle=c||'#17262D';ctx.font='15px system-ui';ctx.fillText(t,x,y);}
-function O(){return [cx,cy];}
-const cx=280,cy=220;
-const scenes=[
-{name:'Вписанный угол',ttl:'Вписанный угол',txt:'Угол ∠ACB, опирающийся на дугу AB, равен половине центрального ∠AOB. Точка C едет по окружности — угол не меняется.',make(){const R=150;let t=0.6;return{init(){t=0.6;},draw(){clear();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.strokeStyle='#b9c4c9';ctx.lineWidth=1.5;ctx.stroke();const A=[cx+R*Math.cos(2.2),cy+R*Math.sin(2.2)],B=[cx+R*Math.cos(0.3),cy+R*Math.sin(0.3)],C=[cx+R*Math.cos(t),cy+R*Math.sin(t)],O=[cx,cy];line(A[0],A[1],B[0],B[1],'#2E7D5B',2);line(A[0],A[1],O[0],O[1],'#17697F',1.5);line(B[0],B[1],O[0],O[1],'#17697F',1.5);line(A[0],A[1],C[0],C[1],'#B8471C',2);line(B[0],B[1],C[0],C[1],'#B8471C',2);dot(O[0],O[1],'#17697F');dot(A[0],A[1]);dot(B[0],B[1]);dot(C[0],C[1]);label('A',A[0]-14,A[1]-8);label('B',B[0]+8,B[1]+4);label('C',C[0]+6,C[1]+6);label('O',cx+6,cy-6,'#17697F');const ang=(p,q,r)=>{const v1=[p[0]-q[0],p[1]-q[1]],v2=[r[0]-q[0],r[1]-q[1]];return Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))*180/Math.PI;};const cA=ang(A,O,B);const cC=ang(A,C,B);document.getElementById('stat').innerHTML='Центральный ∠AOB = <b>'+cA.toFixed(1)+'°</b> · Вписанный ∠ACB = <b>'+cC.toFixed(1)+'°</b> · вдвое меньше: '+(Math.abs(cA/2-cC)<1e-6?'✓':'✗');},ptr(e){if(e&&e.buttons){t=Math.atan2(e.offsetY-cy,e.offsetX-cx);}},auto(){t+=0.006;}};}},
-{name:'Сумма углов треугольника',ttl:'Сумма углов треугольника',txt:'Сумма углов любого треугольника равна 180°. Вершину A тянем мышью — сумма не меняется.',make(){let A=[170,320],B=[410,330],C=[300,120];return{init(){A=[170,320];B=[410,330];C=[300,120];},draw(){clear();line(A[0],A[1],B[0],B[1]);line(B[0],B[1],C[0],C[1]);line(C[0],C[1],A[0],A[1]);dot(A[0],A[1]);dot(B[0],B[1]);dot(C[0],C[1]);label('A',A[0]-16,A[1]+6);label('B',B[0]+8,B[1]+6);label('C',C[0]-4,C[1]-10);const ang=(p,q,r)=>{const v1=[p[0]-q[0],p[1]-q[1]],v2=[r[0]-q[0],r[1]-q[1]];return Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))*180/Math.PI};const a1=ang(B,A,C),a2=ang(A,B,C),a3=ang(A,C,B);document.getElementById('stat').innerHTML='∠A = <b>'+a1.toFixed(1)+'°</b> · ∠B = <b>'+a2.toFixed(1)+'°</b> · ∠C = <b>'+a3.toFixed(1)+'°</b> · сумма = <b>'+(a1+a2+a3).toFixed(1)+'°</b>';},ptr(e){if(e&&e.buttons){A=[e.offsetX,e.offsetY];}},auto(){}};}},
-{name:'Теорема Пифагора',ttl:'Теорема Пифагора',txt:'Квадраты построены на катетах и на гипотенузе. Двигай вершину по вертикали — площади всегда: a² + b² = c².',make(){let k=0.75;return{init(){k=0.75;},draw(){clear();const C=[170,330];const aLen=110+k*130;const bLen=150;const A=[C[0],C[1]-aLen];const B=[C[0]+bLen,C[1]];
-// катеты и гипотенуза
-line(A[0],A[1],C[0],C[1],'#2E7D5B',2.5);line(C[0],C[1],B[0],B[1],'#17697F',2.5);line(A[0],A[1],B[0],B[1],'#B8471C',2.5);
-// квадрат на катете a (влево от AC)
-ctx.fillStyle='rgba(46,125,91,.16)';ctx.strokeStyle='rgba(46,125,91,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(C[0]-aLen,C[1]-aLen,aLen,aLen);ctx.fill();ctx.stroke();
-// квадрат на катете b (вниз от CB)
-ctx.fillStyle='rgba(23,105,127,.16)';ctx.strokeStyle='rgba(23,105,127,.55)';ctx.beginPath();ctx.rect(C[0],C[1],bLen,bLen);ctx.fill();ctx.stroke();
-// квадрат на гипотенузе AB (наружу, вправо-вверх): строим по вектору AB
-const dx=B[0]-A[0],dy=B[1]-A[1];const L=Math.hypot(dx,dy);const ux=dx/L,uy=dy/L;const nx=-uy,ny=ux;
-ctx.fillStyle='rgba(184,71,28,.15)';ctx.strokeStyle='rgba(184,71,28,.55)';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(B[0]+nx*L,B[1]+ny*L);ctx.lineTo(A[0]+nx*L,A[1]+ny*L);ctx.closePath();ctx.fill();ctx.stroke();
-dot(A[0],A[1],'#2E7D5B');dot(B[0],B[1],'#17697F');dot(C[0],C[1],'#17262D');
-label('A',A[0]-16,A[1]-4,'#2E7D5B');label('B',B[0]+6,B[1]+16,'#17697F');label('C',C[0]-16,C[1]+18);
-const a=aLen,b=bLen,c=Math.hypot(a,b);
-document.getElementById('stat').innerHTML='a = <b>'+a.toFixed(1)+'</b> · b = <b>'+b.toFixed(1)+'</b> · c = <b>'+c.toFixed(1)+'</b><br>a² = <b>'+(a*a).toFixed(1)+'</b> · b² = <b>'+(b*b).toFixed(1)+'</b> · c² = <b>'+(c*c).toFixed(1)+'</b><br>a² + b² = <b>'+(a*a+b*b).toFixed(1)+'</b> = c² '+(Math.abs(a*a+b*b-c*c)<1e-6?'✓':'✗');},ptr(e){if(e&&e.buttons){k=Math.max(0.2,Math.min(1.6,(330-e.offsetY-140)/130));}},auto(){}};}},{name:'Медиана к гипотенузе',ttl:'Медиана к гипотенузе',txt:'Вершина прямого угла движется по полуокружности с диаметром AB. Медиана к гипотенузе всегда равна её половине.',make(){let t=Math.PI*1.55;return{init(){t=Math.PI*1.55;},draw(){clear();const A=[110,330],B=[450,330];const M=[(A[0]+B[0])/2,(A[1]+B[1])/2];const R=Math.hypot(B[0]-A[0],B[1]-A[1])/2;
-// полуокружность (геометрическое место вершин прямого угла)
-ctx.beginPath();ctx.arc(M[0],M[1],R,Math.PI,Math.PI*2);ctx.strokeStyle='rgba(23,105,127,.4)';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
-const C=[M[0]+R*Math.cos(t),M[1]+R*Math.sin(t)];
-line(A[0],A[1],C[0],C[1],'#2E7D5B',2.5);line(B[0],B[1],C[0],C[1],'#2E7D5B',2.5);line(A[0],A[1],B[0],B[1],'#17262D',2.5);
-line(C[0],C[1],M[0],M[1],'#B8471C',3);
-dot(A[0],A[1]);dot(B[0],B[1]);dot(C[0],C[1],'#2E7D5B');dot(M[0],M[1],'#17697F');
-label('A',A[0]-16,A[1]+18);label('B',B[0]+6,B[1]+18);label('C',C[0]-6,C[1]-12,'#2E7D5B');label('M',M[0]+6,M[1]+18,'#17697F');
-const AB=Math.hypot(A[0]-B[0],A[1]-B[1]);const CM=Math.hypot(C[0]-M[0],C[1]-M[1]);
-const v1=[A[0]-C[0],A[1]-C[1]],v2=[B[0]-C[0],B[1]-C[1]];const cosang=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2));
-document.getElementById('stat').innerHTML='Гипотенуза AB = <b>'+AB.toFixed(1)+'</b> · AB/2 = <b>'+(AB/2).toFixed(1)+'</b> · медиана CM = <b>'+CM.toFixed(1)+'</b> '+(Math.abs(CM-AB/2)<0.5?'✓':'✗')+'<br>∠ACB: cos = <b>'+cosang.toFixed(3)+'</b> (0 = прямой угол)';},ptr(e){if(e&&e.buttons){t=Math.atan2(e.offsetY-330,e.offsetX-280);}if(t>0)t-=Math.PI*2;},auto(){t+=0.004;}};}},{name:'Средняя линия',ttl:'Средняя линия треугольника',txt:'Средняя линия соединяет середины двух сторон, параллельна третьей и равна её половине. Двигаем вершину.',make(){let d=0;return{init(){d=0;},draw(){const A=[150+d,120],B=[430,340],C=[90,340];const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],N=[(A[0]+C[0])/2,(A[1]+C[1])/2];clear();line(A[0],A[1],B[0],B[1]);line(B[0],B[1],C[0],C[1]);line(C[0],C[1],A[0],A[1]);line(M[0],M[1],N[0],N[1],'#B8471C',3);dot(A[0],A[1]);dot(B[0],B[1]);dot(C[0],C[1]);dot(M[0],M[1],'#17697F');dot(N[0],N[1],'#17697F');label('A',A[0]-14,A[1]-8);label('B',B[0]+8,B[1]+6);label('C',C[0]-16,C[1]+16);label('M',M[0]+8,M[1]);label('N',N[0]-18,N[1]);const bc=Math.hypot(B[0]-C[0],B[1]-C[1]),mn=Math.hypot(M[0]-N[0],M[1]-N[1]);const slope1=(M[1]-N[1])/(M[0]-N[0]),slope2=(B[1]-C[1])/(B[0]-C[0]);document.getElementById('stat').innerHTML='BC = <b>'+bc.toFixed(1)+'</b> · MN = <b>'+mn.toFixed(1)+'</b> · MN/BC = <b>'+(mn/bc).toFixed(3)+'</b> · параллельны: '+(Math.abs(slope1-slope2)<1e-6?'✓':'✗');},ptr(e){},auto(){d=(d+1)%160;}};}},
-{name:'Сумма углов четырёхугольника',ttl:'Сумма углов четырёхугольника',txt:'Сумма углов любого выпуклого четырёхугольника равна 360°. Двигаем одну вершину мышью.',make(){let A=[140,150],B=[420,140],C=[450,340],D=[130,330];return{init(){A=[140,150];B=[420,140];C=[450,340];D=[130,330];},draw(){clear();const P=[A,B,C,D];for(let i=0;i<4;i++)line(P[i][0],P[i][1],P[(i+1)%4][0],P[(i+1)%4][1]);P.forEach(p=>dot(p[0],p[1]));['A','B','C','D'].forEach((s,i)=>label(s,P[i][0]+(i===0||i===3?-16:6),P[i][1]+(i<2?-8:14)));const ang=(p,q,r)=>{const v1=[p[0]-q[0],p[1]-q[1]],v2=[r[0]-q[0],r[1]-q[1]];return Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))*180/Math.PI};const a=[ang(D,A,B),ang(A,B,C),ang(B,C,D),ang(C,D,A)];document.getElementById('stat').innerHTML='∠A=<b>'+a[0].toFixed(1)+'°</b> ∠B=<b>'+a[1].toFixed(1)+'°</b> ∠C=<b>'+a[2].toFixed(1)+'°</b> ∠D=<b>'+a[3].toFixed(1)+'°</b> · сумма=<b>'+(a[0]+a[1]+a[2]+a[3]).toFixed(1)+'°</b>';},ptr(e){if(e&&e.buttons){A=[e.offsetX,e.offsetY];}},auto(){}};}}
-];
-let cur=0,state=null;
-const tabsEl=document.getElementById('tabs');
-scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>load(i);tabsEl.appendChild(b);});
-function load(i){cur=i;[...tabsEl.children].forEach((b,k)=>b.classList.toggle('on',k===i));state=scenes[i].make();if(state.init)state.init();document.getElementById('ttl').textContent=scenes[i].ttl;document.getElementById('txt').textContent=scenes[i].txt;sliders();}
-function sliders(){const el=document.getElementById('sliders');el.innerHTML='';el.innerHTML='<input type="range" min="0" max="100" value="50" id="rng">';document.getElementById('rng').oninput=()=>{};}
-cv.addEventListener('mousemove',e=>{if(state&&state.ptr)state.ptr(e);});
-cv.addEventListener('touchmove',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const te=e.touches[0];if(state&&state.ptr)state.ptr({offsetX:te.clientX-r.left,offsetY:te.clientY-r.top,buttons:1});},{passive:false});
-function loop(){if(state){if(state.auto)state.auto();state.draw();}requestAnimationFrame(loop);}
-load(0);loop();
-</script></body></html>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Теоремы','Задачи'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Главные теоремы</h2>';
+  d.innerHTML+='<div class="card"><b>Теорема Пифагора</b><div class="f">a² + b² = c²</div><div class="n">В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов. Доказательство через площади: дострой квадрат на гипотенузе — он равен сумме квадратов на катетах.</div></div>';
+  d.innerHTML+='<div class="card"><b>Обратная теорема Пифагора</b><div class="n">Если a² + b² = c², то треугольник прямоугольный. Используется для проверки.</div></div>';
+  d.innerHTML+='<div class="card"><b>Теорема Фалеса</b><div class="n">Если параллельные прямые секут стороны угла, они отсекают на них пропорциональные отрезки.</div></div>';
+  d.innerHTML+='<div class="card"><b>Теорема синусов</b><div class="f">a/sin A = b/sin B = c/sin C = 2R</div><div class="n">Стороны треугольника пропорциональны синусам противоположных углов. R — радиус описанной окружности.</div></div>';
+  d.innerHTML+='<div class="card"><b>Теорема косинусов</b><div class="f">c² = a² + b² − 2ab·cos C</div><div class="n">Обобщение Пифагора: при C = 90° косинус = 0 и получаем a² + b² = c².</div></div>';
+  d.innerHTML+='<div class="card"><b>Теорема Виета</b><div class="f">x₁ + x₂ = −p, x₁·x₂ = q</div><div class="n">Для x² + px + q = 0. Позволяет находить сумму и произведение корней без решения.</div></div>';
+  c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>18 задач</h2>';
+  d.innerHTML+='<div class="bar"><i id="pbar"></i></div><div class="score">Решено: <b id="done">0</b> из 18</div>';
+  var T=[
+   {q:'Катеты 3 и 4. Гипотенуза?',a:5,u:'',sol:'c = √(9+16) = √25 = 5.'},
+   {q:'Гипотенуза 13, катет 5. Второй катет?',a:12,u:'',sol:'b = √(169−25) = √144 = 12.'},
+   {q:'Катеты 6 и 8. Гипотенуза?',a:10,u:'',sol:'c = √(36+64) = √100 = 10.'},
+   {q:'Стороны 5, 12, 13. Прямоугольный?',a:1,u:'',sol:'25+144 = 169 = 13². Да (введи 1).'},
+   {q:'Стороны 4, 5, 6. Прямоугольный?',a:0,u:'',sol:'16+25 = 41 ≠ 36. Нет (введи 0).'},
+   {q:'Равнобедренный треугольник: основание 12, боковая 10. Высота к основанию?',a:8,u:'',sol:'h = √(10² − 6²) = √64 = 8.'},
+   {q:'Диагональ квадрата со стороной 5?',a:7.07,u:'',sol:'d = 5√2 ≈ 7,07.'},
+   {q:'Стороны 7, 24, 25. Прямоугольный?',a:1,u:'',sol:'49+576 = 625 = 25². Да.'},
+   {q:'Катет 9, гипотенуза 15. Второй катет?',a:12,u:'',sol:'b = √(225−81) = √144 = 12.'},
+   {q:'Периметр прямоугольного треугольника 36, гипотенуза 15. Сумма катетов?',a:21,u:'',sol:'36 − 15 = 21.'},
+   {q:'Сторона равностороннего треугольника 6. Высота?',a:5.2,u:'',sol:'h = 6·√3/2 = 3√3 ≈ 5,2.'},
+   {q:'Диагональ прямоугольника 10, сторона 6. Вторая сторона?',a:8,u:'',sol:'b = √(100−36) = 8.'},
+   {q:'Катеты 5 и 12. Площадь треугольника?',a:30,u:'',sol:'S = ½·5·12 = 30.'},
+   {q,'Гипотенуза 25, катет 7. Второй катет?',a:24,u:'',sol:'b = √(625−49) = √576 = 24.'},
+   {q:'Стороны 9, 12, 15. Прямоугольный?',a:1,u:'',sol:'81+144 = 225 = 15². Да.'},
+   {q:'Квадрат вписан в circle радиуса 5. Сторона квадрата?',a:7.07,u:'',sol:'Диагональ = 10, сторона = 10/√2 ≈ 7,07.'},
+   {q:'Стороны 10, 10, 12. Площадь?',a:48,u:'',sol:'Высота = √(100−36) = 8, S = ½·12·8 = 48.'},
+   {q,'Гипотенуза 17, один катет 8. Второй?',a:15,u:'',sol:'b = √(289−64) = √225 = 15.'}
+  ];
+  var done=0;
+  T.forEach(function(t,i){var x=document.createElement('div');x.className='card';
+   x.innerHTML='<div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div><div class="row"><input placeholder="ответ" size="9"><span style="color:#5b6b73;font-size:14px">'+(t.u||'')+'</span><button>Проверить</button><button class="sol">Решение</button></div><div class="fb"></div>';
+   var inp=x.querySelector('input'),fb=x.querySelector('.fb'),btns=x.querySelectorAll('button');
+   btns[0].onclick=function(){var v=parseFloat(inp.value.replace(',','.'));if(isNaN(v)){fb.textContent='Введи число.';fb.classList.add('show');return;}
+    if(Math.abs(v-t.a)<Math.max(0.05,Math.abs(t.a)*0.02)){fb.innerHTML='<span class="ok">Верно!</span> '+t.sol;done++;document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/18*100)+'%';}
+    else{fb.innerHTML='<span class="bad">Неверно.</span> Правильный ответ: '+t.a+'. '+t.sol;}
+    fb.classList.add('show');};
+   btns[1].onclick=function(){fb.innerHTML='<b>Решение.</b> '+t.sol;fb.classList.add('show');};
+   d.appendChild(x);});
+  c.appendChild(d);}
+}
+render();
+<\/script></body></html>
